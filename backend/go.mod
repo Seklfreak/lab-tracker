@@ -3,8 +3,8 @@ module github.com/Seklfreak/lab-tracker/backend
 go 1.27.4
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.17.0
-	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.18.0
+	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/getsentry/sentry-go v0.50.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/cors v1.2.2
@@ -20,7 +20,7 @@ require (
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
-	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.8 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
