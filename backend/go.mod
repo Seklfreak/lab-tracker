@@ -3,7 +3,7 @@ module github.com/Seklfreak/lab-tracker/backend
 go 1.27.5
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.24.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.25.0
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/getsentry/sentry-go v0.50.1
 	github.com/go-chi/chi/v5 v5.5.0
