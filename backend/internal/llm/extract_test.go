@@ -1,6 +1,10 @@
 package llm
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+)
 
 func TestExtractJSONObject(t *testing.T) {
 	tests := []struct {
@@ -55,5 +59,22 @@ func TestExtractJSONObject(t *testing.T) {
 				t.Fatalf("got %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestCheckStop(t *testing.T) {
+	for _, tc := range []struct {
+		reason  anthropic.StopReason
+		wantErr bool
+	}{
+		{"end_turn", false},
+		{"refusal", true},
+		{"schema_enforcement_failed", true},
+		{"max_tokens", true},
+	} {
+		err := checkStop(&anthropic.Message{StopReason: tc.reason}, "x")
+		if (err != nil) != tc.wantErr {
+			t.Errorf("stop_reason %q: err=%v, wantErr=%v", tc.reason, err, tc.wantErr)
+		}
 	}
 }

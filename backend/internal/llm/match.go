@@ -75,7 +75,7 @@ func (e *Extractor) MatchAnalytes(ctx context.Context, inputs []MatchInput, cata
 	}
 
 	msg, err := e.client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model: anthropic.ModelClaudeOpus5_5,
+		Model: ModelOpus5_6,
 		// One line of JSON per input, but the model now thinks before writing
 		// any of them and that comes out of the same budget. Still small
 		// enough to stay under the SDK's non-streaming ceiling.
@@ -88,8 +88,8 @@ func (e *Extractor) MatchAnalytes(ctx context.Context, inputs []MatchInput, cata
 	if err != nil {
 		return out, fmt.Errorf("anthropic match request: %w", err)
 	}
-	if msg.StopReason == anthropic.StopReasonMaxTokens {
-		return out, fmt.Errorf("match truncated at the %d-token budget", msg.Usage.OutputTokens)
+	if err := checkStop(msg, "match"); err != nil {
+		return out, err
 	}
 
 	jsonStr, err := extractJSONObject(messageText(msg))

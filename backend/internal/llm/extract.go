@@ -109,6 +109,24 @@ func (e *Extractor) stream(ctx context.Context, params anthropic.MessageNewParam
 	return &msg, nil
 }
 
+// ModelOpus5_6 is Claude Opus 5.6. The SDK has no typed constant for it yet;
+// anthropic.Model is a string alias, so the plain id works.
+const ModelOpus5_6 anthropic.Model = "claude-opus-5-6"
+
+// checkStop turns a stop reason that carries no usable answer into an error,
+// before the text is parsed. what names the operation for the message.
+func checkStop(msg *anthropic.Message, what string) error {
+	switch msg.StopReason {
+	case "refusal":
+		return fmt.Errorf("%s declined by the model", what)
+	case "schema_enforcement_failed":
+		return fmt.Errorf("%s: model could not satisfy the output schema", what)
+	case anthropic.StopReasonMaxTokens:
+		return fmt.Errorf("%s truncated at the %d-token budget", what, msg.Usage.OutputTokens)
+	}
+	return nil
+}
+
 // messageText concatenates a response's text blocks. Thinking blocks lead the
 // content on a model that always thinks, so every reader has to select by type
 // rather than take the first block.
@@ -125,7 +143,7 @@ func messageText(msg *anthropic.Message) string {
 // Complete runs a single text prompt and returns the model's text response.
 func (e *Extractor) Complete(ctx context.Context, prompt string, maxTokens int64) (string, error) {
 	msg, err := e.client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeOpus5_5,
+		Model:     ModelOpus5_6,
 		MaxTokens: maxTokens,
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -133,6 +151,9 @@ func (e *Extractor) Complete(ctx context.Context, prompt string, maxTokens int64
 	})
 	if err != nil {
 		return "", fmt.Errorf("anthropic completion: %w", err)
+	}
+	if err := checkStop(msg, "completion"); err != nil {
+		return "", err
 	}
 	return messageText(msg), nil
 }
@@ -142,7 +163,7 @@ func (e *Extractor) Extract(ctx context.Context, pdf []byte) (*ExtractedReport, 
 	b64 := base64.StdEncoding.EncodeToString(pdf)
 
 	msg, err := e.stream(ctx, anthropic.MessageNewParams{
-		Model: anthropic.ModelClaudeOpus5_5,
+		Model: ModelOpus5_6,
 		// Sized for the thinking, not the answer: the reasoning over a
 		// multi-page panel is spent before a single result is written, and a
 		// budget that only fits the JSON gets truncated mid-object with
@@ -160,8 +181,8 @@ func (e *Extractor) Extract(ctx context.Context, pdf []byte) (*ExtractedReport, 
 	}
 	// Without this, a truncated response surfaces as an unbalanced-JSON parse
 	// error, which reads like a bad report rather than a budget that ran out.
-	if msg.StopReason == anthropic.StopReasonMaxTokens {
-		return nil, fmt.Errorf("extraction truncated at the %d-token budget", msg.Usage.OutputTokens)
+	if err := checkStop(msg, "extraction"); err != nil {
+		return nil, err
 	}
 
 	jsonStr, err := extractJSONObject(messageText(msg))

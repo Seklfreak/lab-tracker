@@ -34,7 +34,7 @@ func mockExtractor(t *testing.T, modelText string) *Extractor {
 			"id":          "msg_test",
 			"type":        "message",
 			"role":        "assistant",
-			"model":       "claude-opus-5-5",
+			"model":       "claude-opus-5-6",
 			"content":     []map[string]any{{"type": "text", "text": modelText}},
 			"stop_reason": "end_turn",
 			"usage":       map[string]any{"input_tokens": 1, "output_tokens": 1},
@@ -54,7 +54,7 @@ func writeMessageStream(w http.ResponseWriter, text string) {
 		data map[string]any
 	}{
 		{"message_start", map[string]any{"type": "message_start", "message": map[string]any{
-			"id": "msg_test", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
+			"id": "msg_test", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
 			"content": []any{}, "stop_reason": nil, "stop_sequence": nil,
 			"usage": map[string]any{"input_tokens": 1, "output_tokens": 1},
 		}}},

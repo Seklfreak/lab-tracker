@@ -15,7 +15,7 @@ as its owner but can't mint more tokens or use admin endpoints.
 
 ## Stack
 
-- **Backend:** Go, chi, Postgres (pgx + sqlc), golang-migrate, MinIO (S3), Anthropic SDK (`claude-opus-5-5`).
+- **Backend:** Go, chi, Postgres (pgx + sqlc), golang-migrate, MinIO (S3), Anthropic SDK (`claude-opus-5-6`).
 - **Frontend:** React + TypeScript + Vite, Tailwind, Recharts, TanStack Query, React Router.
 - **iOS:** native SwiftUI client (browse profiles, trends, AI analyses) — see [`ios/`](ios/README.md).
 - **Infra (dev):** Postgres + MinIO via Docker Compose.
