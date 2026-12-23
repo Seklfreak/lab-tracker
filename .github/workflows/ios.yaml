@@ -17,7 +17,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # xcode-27 for the iOS 27 SDK, matching what testflight.yaml ships with.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
 
