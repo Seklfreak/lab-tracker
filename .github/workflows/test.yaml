@@ -56,7 +56,19 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          cache: false
+      # A Go cache of its own: setup-go's is saved once per go.sum by whichever
+      # job is done first, the backend one, and lacks everything built with
+      # this job's flags, so it was all compiled again on each run.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-image-${{ hashFiles('backend/go.mod', 'backend/go.sum') }}-${{ hashFiles('backend/**/*.go') }}
+          restore-keys: |
+            go-image-${{ hashFiles('backend/go.mod', 'backend/go.sum') }}-
+            go-image-
       - name: Build binaries and images
         working-directory: backend
         run: |
